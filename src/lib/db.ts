@@ -69,8 +69,8 @@ export async function fetchFamilyData(familyId: string): Promise<FamilyData> {
 }
 
 // ---------- 대학 ----------
-/** 대학 입력값. is_sample은 테스트 데이터를 넣을 때만 씀(수정할 때는 빼서 기존 값 유지) */
-export type UniversityInput = Omit<UniversityRow, 'id' | 'family_id' | 'created_at' | 'is_sample'> & { is_sample?: boolean };
+/** 대학 입력값. is_sample은 테스트 데이터를 넣을 때만, not_applying은 지원 안 함 단추로만 바꿈(폼 저장은 기존 값 유지) */
+export type UniversityInput = Omit<UniversityRow, 'id' | 'family_id' | 'created_at' | 'is_sample' | 'not_applying'> & { is_sample?: boolean; not_applying?: boolean };
 export type DocInput = Pick<DocumentRow, 'doc_type' | 'custom_name' | 'status' | 'submit_method' | 'mail_basis' | 'original_required' | 'memo'> & { id?: string };
 export type ChecklistInput = { id?: string; label: string; checked?: boolean };
 

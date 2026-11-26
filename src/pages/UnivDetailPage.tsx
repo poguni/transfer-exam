@@ -4,7 +4,7 @@ import { useFamily } from '../app/state';
 import { AGENCY_LABEL, DOC_STATUS_LABEL, DOC_TYPE_LABEL, EVENT_TYPES, EXAM_TYPE_LABEL, PRIORITY_LABEL, RESULT_LABEL, SUBMIT_METHOD_LABEL } from '../lib/constants';
 import { formatMD, hhmm } from '../lib/date';
 import { copyText, mapLink } from '../lib/browser';
-import { setChecked, setDocStatus } from '../lib/db';
+import { patchUniversity, setChecked, setDocStatus } from '../lib/db';
 import { eventName } from '../lib/labels';
 import { dday, dueDate, isTimed, recommendedDeparture } from '../lib/schedule';
 import type { DocStatus } from '../lib/types';
@@ -28,6 +28,14 @@ export function UnivDetailPage() {
   async function docStatus(docId: string, st: DocStatus) {
     await setDocStatus(docId, st);
     await f.refresh();
+  }
+  async function toggleApply() {
+    const off = !u!.not_applying;
+    if (off && !window.confirm(`${u!.name} ${u!.department}을(를) "지원 안 함"으로 표시할까요?
+일정 ${evs.length}개는 지워지지 않고 달력과 A4 인쇄에서만 보이지 않습니다.`)) return;
+    await patchUniversity(u!.id, { not_applying: off });
+    await f.refresh();
+    toast(off ? `${u!.short_name}을(를) 달력과 인쇄에서 숨겼습니다` : `${u!.short_name}을(를) 다시 달력에 표시합니다`);
   }
   async function check(ids: string[], v: boolean) {
     await setChecked(ids, v);
@@ -55,19 +63,27 @@ export function UnivDetailPage() {
         <button className="icon-btn" onClick={() => nav('/univs')} aria-label="지원 현황으로"><Icon name="back" /></button>
         <span className="ab lg">{u.short_name}</span>
         <div>
-          <h1>{u.name} <span className="hide-m">{u.department}</span>{u.is_sample && <span className="pill warn" style={{ marginLeft: 8, verticalAlign: 'middle' }}>테스트</span>}</h1>
+          <h1>{u.name} <span className="hide-m">{u.department}</span>{u.is_sample && <span className="pill warn" style={{ marginLeft: 8, verticalAlign: 'middle' }}>테스트</span>}{u.not_applying && <span className="pill" style={{ marginLeft: 8, verticalAlign: 'middle' }}>지원 안 함</span>}</h1>
           <span className="sub">
             {u.priority ? PRIORITY_LABEL[u.priority] : '우선순위 미정'} · 결과 {RESULT_LABEL[u.result_status]}
             {u.result_status === 'waitlist' && u.waitlist_no ? ` ${u.waitlist_no}번` : ''}
           </span>
         </div>
         <span className="sp" />
+        <button className="btn ghost" onClick={toggleApply} aria-label={u.not_applying ? '다시 지원' : '지원 안 함'} aria-pressed={u.not_applying}>
+          <Icon name={u.not_applying ? 'cal' : 'hide'} size={18} /><span className="bl">{u.not_applying ? '다시 지원' : '지원 안 함'}</span>
+        </button>
         <Link className="btn ghost" to={`/univs/${u.id}/edit`} aria-label="정보 수정"><Icon name="edit" size={18} /><span className="bl">정보 수정</span></Link>
         <Link className="btn pri" to={`/?add=1&u=${u.id}&d=${evs.find((e) => e.start_date >= f.today)?.start_date ?? (f.today < '2026-11-01' ? '2026-11-01' : f.today > '2027-02-28' ? '2027-02-28' : f.today)}`}>
           <Icon name="plus" size={18} /><span className="bl">일정 추가</span>
         </Link>
       </header>
       <div className="page" style={{ ['--u' as string]: u.color }}>
+        {u.not_applying && (
+          <div className="warnbox ok" role="status" style={{ marginBottom: 12 }}>
+            지원 안 함으로 표시한 대학입니다. 일정은 남아 있고 달력·A4 인쇄·겹침 경고에서만 빠집니다.
+          </div>
+        )}
         <div className="cols c3">
           <div className="card">
             <div className="bar" />

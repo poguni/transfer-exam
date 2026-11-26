@@ -29,7 +29,7 @@ export function MonthGrid({ year, month, mode, filter, hidden, selected, onSelec
   const f = useFamily();
   const cells = monthMatrix(year, month);
   const weeks = cells.length / 7;
-  const visible = f.events.filter((e) => !hidden.has(e.university_id));
+  const visible = f.calEvents.filter((e) => !hidden.has(e.university_id));
   const inMonth = visible.filter((e) => e.start_date.startsWith(`${year}-${String(month).padStart(2, '0')}`));
   const sum = `시험·면접 ${inMonth.filter(isTimed).length} · 마감 ${inMonth.filter(isDeadline).length} · 발표 ${inMonth.filter((e) => EVENT_TYPES[e.event_type].symbol === '○').length}`;
   const mobile = useMobile();

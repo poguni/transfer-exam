@@ -62,6 +62,8 @@ export interface UniversityRow extends University {
   memo: string | null;
   /** 설정에서 넣은 테스트(더미) 데이터. 일괄 삭제 대상 */
   is_sample: boolean;
+  /** 지원 안 함: 데이터는 두고 달력·A4 인쇄·겹침 경고에서만 뺌 */
+  not_applying: boolean;
   created_at: string;
 }
 

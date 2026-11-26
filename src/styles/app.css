@@ -225,6 +225,8 @@ table.tbl { width: 100%; border-collapse: collapse; }
 .li:hover { background: var(--surface-2); }
 .li .n { font-weight: 700; font-size: 14.5px; }
 .li .m { font-size: 12.5px; color: var(--muted); }
+/* 지원 안 함 대학: 목록에서 흐리게 */
+.li.na, .tbl tr.na td { opacity: .5; }
 
 /* 대학 등록 폼 */
 .uform { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 24px; align-items: start; }

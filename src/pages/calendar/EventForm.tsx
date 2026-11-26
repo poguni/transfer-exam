@@ -65,10 +65,10 @@ export function EventForm({ editing, date, onDateChange, initialUniv, onClose }:
   const preview = useMemo(() => {
     if (!spec.timed) return [];
     const me = { ...input, id: editing?.id ?? '__new__', family_id: f.family.id } as EventRow;
-    return f.events
+    return f.calEvents
       .filter((e) => e.start_date === date && e.id !== me.id && EVENT_TYPES[e.event_type].timed)
       .map((o) => classifyPair(me, o, f.family.settings));
-  }, [input, spec.timed, f.events, date, editing, f.family]);
+  }, [input, spec.timed, f.calEvents, date, editing, f.family]);
 
   const go = (() => {
     const t = toMinutes(input.check_in_time) ?? toMinutes(input.start_time);
@@ -152,7 +152,7 @@ export function EventForm({ editing, date, onDateChange, initialUniv, onClose }:
           <select id="ef-u" value={u} onChange={(e) => (e.target.value === '__new' ? nav('/univs/new') : setU(e.target.value))}>
             {f.universities.map((x) => (
               <option key={x.id} value={x.id}>
-                {x.short_name} · {x.name} {x.department}
+                {x.short_name} · {x.name} {x.department}{x.not_applying ? ' (지원 안 함)' : ''}
               </option>
             ))}
             <option value="__new">+ 새 대학 등록</option>

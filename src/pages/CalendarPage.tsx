@@ -122,7 +122,9 @@ export function CalendarPage() {
       ? '2026년 11월 ~ 2027년 2월'
       : shown.map((i, k) => (k === 0 || MONTHS[i][0] !== MONTHS[shown[0]][0] ? `${MONTHS[i][0]}년 ` : '') + `${MONTHS[i][1]}월`).join(' · ');
 
-  const up = upcomingExams(f.events, f.today);
+  // 달력 대학 고르기 목록: 지원 안 함 대학은 뺌
+  const cal = f.universities.filter((u) => !u.not_applying);
+  const up = upcomingExams(f.calEvents, f.today);
   const bad = [...f.overlapLevel.entries()].filter(([d, lv]) => d >= f.today && lv !== 'info').map(([d]) => d).sort();
   const nConflict = bad.filter((d) => f.overlapLevel.get(d) === 'conflict').length;
 
@@ -201,12 +203,12 @@ export function CalendarPage() {
         <div style={{ position: 'relative' }}>
           <button className="btn ghost sm" onClick={() => setShowUnivFilter((s) => !s)} aria-expanded={showUnivFilter}>
             <Icon name="filter" size={18} />
-            대학 {f.universities.length - hidden.size}
+            대학 {cal.length - cal.filter((u) => hidden.has(u.id)).length}
           </button>
           {showUnivFilter && (
             <div className="card" style={{ position: 'absolute', right: 0, top: 44, zIndex: 20, width: 260, padding: 10 }}>
               <div className="checks" style={{ gridTemplateColumns: '1fr' }}>
-                {f.universities.map((u) => (
+                {cal.map((u) => (
                   <label key={u.id}>
                     <input
                       type="checkbox"
@@ -313,7 +315,7 @@ export function CalendarPage() {
 
 function DayPanel({ date, closable, onClose, onAdd, onEdit }: { date: DateStr; closable: boolean; onClose: () => void; onAdd: () => void; onEdit: (id: string) => void }) {
   const f = useFamily();
-  const evs = eventsOnDate(f.events, date);
+  const evs = eventsOnDate(f.calEvents, date);
   const ovs = f.overlaps.filter((o) => o.date === date);
   const n = daysBetween(f.today, date);
   return (

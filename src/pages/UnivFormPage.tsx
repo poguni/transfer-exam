@@ -363,6 +363,14 @@ export function UnivFormPage() {
               </details>
             ))}
           </div>
+          {/* 모바일: 위 막대에 자리가 없어 맨 아래에 삭제 단추 */}
+          {editing && (
+            <div className="m-only" style={{ marginTop: 16 }}>
+              <button type="button" className="btn danger block" onClick={remove} disabled={busy}>
+                <Icon name="trash" size={18} />대학 삭제
+              </button>
+            </div>
+          )}
           {/* Enter로 저장 (PRD 6.3) */}
           <button type="submit" hidden />
         </form>

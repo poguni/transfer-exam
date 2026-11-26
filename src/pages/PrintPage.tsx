@@ -147,12 +147,12 @@ function A4Page({ months, o }: { months: number[]; o: Opts }) {
   const [y] = MONTHS[months[0]];
   const title =
     months.length === 1 ? `${y}년 ${MONTHS[months[0]][1]}월` : `${y}년 ${MONTHS[months[0]][1]}~${MONTHS[months[months.length - 1]][1]}월`;
-  const events = f.events.filter((e) => o.all || isTimed(e));
+  const events = f.calEvents.filter((e) => o.all || isTimed(e));
   const prefixes = months.map((m) => `${MONTHS[m][0]}-${String(MONTHS[m][1]).padStart(2, '0')}`);
   const inPage = (e: EventRow) => prefixes.some((p) => e.start_date.startsWith(p));
 
   // 범례 표: 이 장에 시험·면접이 있는 대학 (DESIGN 8장)
-  const exams = f.events.filter((e) => isTimed(e) && inPage(e)).sort((a, b) => (a.start_date < b.start_date ? -1 : 1));
+  const exams = f.calEvents.filter((e) => isTimed(e) && inPage(e)).sort((a, b) => (a.start_date < b.start_date ? -1 : 1));
   const univIds = [...new Set(exams.map((e) => e.university_id))];
   const portrait = o.orient === 'p';
 

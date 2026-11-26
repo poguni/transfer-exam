@@ -52,6 +52,8 @@ export function UnivListPage() {
   const list = f.universities
     .filter((u) => !q || `${u.name} ${u.short_name} ${u.department}`.includes(q.trim()))
     .sort((a, b) => {
+      // 지원 안 함 대학은 정렬과 상관없이 맨 아래
+      if (a.not_applying !== b.not_applying) return a.not_applying ? 1 : -1;
       const x = key(a);
       const y = key(b);
       return (x > y ? 1 : x < y ? -1 : 0) * dir;
@@ -113,11 +115,12 @@ export function UnivListPage() {
               const nx = nextOf.get(u.id);
               const nd = nx ? (nx.start_date >= f.today ? nx.start_date : dueDate(nx)) : null;
               return (
-                <Link key={u.id} className="li" to={`/univs/${u.id}`} style={{ ['--u' as string]: u.color, gridTemplateColumns: '44px minmax(0,1fr) auto' }}>
+                <Link key={u.id} className={'li' + (u.not_applying ? ' na' : '')} to={`/univs/${u.id}`} style={{ ['--u' as string]: u.color, gridTemplateColumns: '44px minmax(0,1fr) auto' }}>
                   <span className="ab" style={{ width: 44, height: 44, fontSize: 14 }}>{u.short_name}</span>
                   <span style={{ minWidth: 0 }}>
                     <span className="n">{u.name}</span>
                     {u.is_sample && <span className="pill warn" style={{ marginLeft: 6 }}>테스트</span>}
+                    {u.not_applying && <span className="pill" style={{ marginLeft: 6 }}>지원 안 함</span>}
                     <br />
                     <span className="m">
                       {u.department}
@@ -158,12 +161,13 @@ export function UnivListPage() {
                   const nx = nextOf.get(u.id);
                   const nd = nx ? (nx.start_date >= f.today ? nx.start_date : dueDate(nx)) : null;
                   return (
-                    <tr key={u.id} className="link" tabIndex={0} onClick={() => nav(`/univs/${u.id}`)} onKeyDown={(e) => e.key === 'Enter' && nav(`/univs/${u.id}`)} style={{ ['--u' as string]: u.color }}>
+                    <tr key={u.id} className={'link' + (u.not_applying ? ' na' : '')} tabIndex={0} onClick={() => nav(`/univs/${u.id}`)} onKeyDown={(e) => e.key === 'Enter' && nav(`/univs/${u.id}`)} style={{ ['--u' as string]: u.color }}>
                       <td>
                         <span className="uc">
                           <span className="ab">{u.short_name}</span>
                           <span className="n">{u.name}</span>
                     {u.is_sample && <span className="pill warn" style={{ marginLeft: 6 }}>테스트</span>}
+                    {u.not_applying && <span className="pill" style={{ marginLeft: 6 }}>지원 안 함</span>}
                         </span>
                       </td>
                       <td>{u.department}</td>

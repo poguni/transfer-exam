@@ -42,6 +42,8 @@ export interface FamilyState extends Membership, FamilyData {
   userId: string;
   today: DateStr;
   univ: Map<string, UniversityRow>;
+  /** 달력·인쇄용 일정: "지원 안 함" 대학의 일정을 뺀 것 */
+  calEvents: EventRow[];
   overlaps: Overlap<EventRow>[];
   overlapLevel: Map<DateStr, OverlapLevel>;
   /** 저장 후 다시 불러오기 */
@@ -102,13 +104,17 @@ export function FamilyProvider({ userId, membership, children }: { userId: strin
 
   const value = useMemo<FamilyState | null>(() => {
     if (!q.data) return null;
-    const overlaps = findOverlaps(q.data.events, membership.family.settings);
+    // 지원 안 함 대학은 달력·인쇄·겹침 경고에서 뺌 (데이터는 그대로)
+    const off = new Set(q.data.universities.filter((u) => u.not_applying).map((u) => u.id));
+    const calEvents = q.data.events.filter((e) => !off.has(e.university_id));
+    const overlaps = findOverlaps(calEvents, membership.family.settings);
     return {
       ...membership,
       ...q.data,
       userId,
       today,
       univ: new Map(q.data.universities.map((u) => [u.id, u])),
+      calEvents,
       overlaps,
       overlapLevel: overlapLevelsByDate(overlaps),
       refresh: async () => {
