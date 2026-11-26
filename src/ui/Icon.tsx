@@ -19,6 +19,7 @@ const PATHS = {
   sortu: '<path d="M7 14l5-5 5 5"/>',
   more: '<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
   chev: '<path d="M9 5l7 7-7 7"/>',
+  import: '<path d="M12 3v12M7 10l5 5 5-5M5 19h14"/>',
   logout:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
 } as const;
 

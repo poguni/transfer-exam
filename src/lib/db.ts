@@ -171,6 +171,36 @@ export async function deleteSampleData(familyId: string): Promise<void> {
   must(await supabase.from('tcal_universities').delete().eq('family_id', familyId).eq('is_sample', true));
 }
 
+// ---------- 모집요강 가져오기 ----------
+type EventDraft = Omit<EventInput, 'university_id'>;
+export type ImportPlan =
+  | { kind: 'new'; univ: UniversityInput; docs: DocInput[]; events: EventDraft[] }
+  | { kind: 'update'; id: string; patch: Partial<UniversityInput>; docs: DocInput[]; events: EventDraft[]; updates: { id: string; input: EventInput }[] };
+
+/** 가져오기 반영: 새 대학은 대학(+기본 준비물)·서류·일정을 만들고, 기존 대학은 고른 항목만 고치거나 더함 */
+export async function applyImport(familyId: string, plans: ImportPlan[]): Promise<{ created: number; added: number; updated: number }> {
+  let created = 0;
+  let added = 0;
+  let updated = 0;
+  for (const p of plans) {
+    let uid: string;
+    if (p.kind === 'new') {
+      uid = await saveUniversity(familyId, null, p.univ, p.docs, null);
+      created++;
+    } else {
+      uid = p.id;
+      if (Object.keys(p.patch).length) await patchUniversity(uid, p.patch);
+      // saveUniversity는 목록에 없는 서류를 지우므로, 기존 대학에는 새 서류만 직접 추가
+      if (p.docs.length) must(await supabase.from('tcal_documents').insert(p.docs.map((d) => ({ ...d, family_id: familyId, university_id: uid }))));
+      for (const u of p.updates) await saveEvent(familyId, u.id, u.input);
+      updated += p.updates.length;
+    }
+    if (p.events.length) must(await supabase.from('tcal_events').insert(p.events.map((e) => ({ ...e, university_id: uid, family_id: familyId }))));
+    added += p.events.length;
+  }
+  return { created, added, updated };
+}
+
 // ---------- 서류·준비물 ----------
 export async function setDocStatus(id: string, status: DocumentRow['status']): Promise<void> {
   must(await supabase.from('tcal_documents').update({ status }).eq('id', id));

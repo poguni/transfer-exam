@@ -10,6 +10,7 @@ import { CalendarPage } from './pages/CalendarPage';
 import { UnivListPage } from './pages/UnivListPage';
 import { UnivDetailPage } from './pages/UnivDetailPage';
 import { UnivFormPage } from './pages/UnivFormPage';
+import { ImportPage } from './pages/ImportPage';
 import { OverlapPage } from './pages/OverlapPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { DocsPage } from './pages/DocsPage';
@@ -102,6 +103,7 @@ function Shell() {
           <Route path="/" element={<CalendarPage />} />
           <Route path="/univs" element={<UnivListPage />} />
           <Route path="/univs/new" element={<UnivFormPage />} />
+          <Route path="/univs/import" element={<ImportPage />} />
           <Route path="/univs/:id" element={<UnivDetailPage />} />
           <Route path="/univs/:id/edit" element={<UnivFormPage />} />
           <Route path="/overlap" element={<OverlapPage />} />

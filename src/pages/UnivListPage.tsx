@@ -80,6 +80,10 @@ export function UnivListPage() {
           <Icon name="search" size={18} />
           <input type="text" placeholder="대학·학과 검색" aria-label="대학 검색" value={q} onChange={(e) => setQ(e.target.value)} />
         </label>
+        <Link className="btn sec" to="/univs/import" aria-label="모집요강 가져오기">
+          <Icon name="import" size={18} />
+          <span className="bl">모집요강 가져오기</span>
+        </Link>
         <Link className="btn pri" to="/univs/new">
           <Icon name="plus" size={18} />
           대학 등록
@@ -95,8 +99,9 @@ export function UnivListPage() {
         </div>
         {f.universities.length === 0 ? (
           <div className="card empty">
-            아직 등록한 대학이 없습니다. 모집요강을 보고 대학을 등록해 주세요.
-            <div style={{ marginTop: 12 }}>
+            아직 등록한 대학이 없습니다. 모집요강을 보고 대학을 등록하거나, 클로드 AI가 만든 자료를 가져오세요.
+            <div style={{ marginTop: 12, display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
+              <Link className="btn sec" to="/univs/import">모집요강 가져오기</Link>
               <Link className="btn pri" to="/univs/new">대학 등록</Link>
             </div>
           </div>
