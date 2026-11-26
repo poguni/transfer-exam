@@ -310,3 +310,4 @@ table.tbl { width: 100%; border-collapse: collapse; }
 .tbl tr.skip td:not(.ck) { color: var(--muted); }
 .tbl .sym { font-size: 11px; }
 .before { color: var(--muted); text-decoration: line-through; }
+.imp-howto { margin: 0 0 12px; padding-left: 20px; list-style: decimal; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; line-height: 1.55; }

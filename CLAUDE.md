@@ -32,5 +32,11 @@
 - 실시간 반영은 Supabase Realtime **Broadcast**(`tcal-family-<id>` 채널, 데이터 없는 "changed" 신호)로 한다. DB publication은 바꾸지 않는다.
 - 오프라인용으로 마지막 데이터를 `localStorage`(`tcal.cache.v1.*`)에 보관하고, 로그아웃하면 지운다(`lib/offline.ts`의 `signOut`).
 
+## 모집요강 가져오기 (클로드 AI → JSON → 앱)
+- 양식은 `"format": "texam-import"`, `"version": 1`. 검사·변환·기존 대학 비교는 `src/lib/importer.ts`, 프롬프트는 `src/lib/importPrompt.ts`, 화면은 `src/pages/ImportPage.tsx`(`#/univs/import`).
+- 양식을 바꾸면 `importPrompt.ts`와 `docs/모집요강 가져오기 안내.md`를 함께 고친다. 단위 테스트(`importPrompt.test.ts`)가 문서의 프롬프트가 앱과 같은지, 프롬프트 예시 JSON이 검사를 통과하는지 확인한다.
+- 다시 가져오기는 바뀐 것만 골라 반영한다. 모집요강에 없는 값(`null`)이나 앱에만 있는 일정은 지우지 않고, 수험 번호·지망·교통·메모처럼 직접 입력한 값은 건드리지 않는다.
+- 시험용 모집요강 PDF는 `docs/samples/`에 둔다(`.gitignore`로 커밋 제외).
+
 ## Git
 - **Git·GitHub 작업은 사용자가 직접 한다.** Claude는 `git` 명령을 실행하지 않고, 작업 단계가 끝날 때 커밋하기 좋은 시점과 커밋 메시지(한국어)만 알려 준다.

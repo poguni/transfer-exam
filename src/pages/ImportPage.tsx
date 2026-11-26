@@ -3,7 +3,9 @@ import { Link, useNavigate } from 'react-router';
 import { useFamily } from '../app/state';
 import { AGENCY_LABEL, DOC_TYPE_LABEL, EVENT_TYPES, EXAM_TYPE_LABEL, SUBMIT_METHOD_LABEL } from '../lib/constants';
 import { formatMD, hhmm } from '../lib/date';
+import { copyText } from '../lib/browser';
 import { applyImport, type DocInput, type ImportPlan } from '../lib/db';
+import { IMPORT_PROMPT, IMPORT_REQUEST_TEMPLATE } from '../lib/importPrompt';
 import {
   diffEvents,
   diffUniversity,
@@ -164,6 +166,11 @@ export function ImportPage() {
     setText(await file.text());
   }
 
+  async function copy(what: 'prompt' | 'request') {
+    const ok = await copyText(what === 'prompt' ? IMPORT_PROMPT : IMPORT_REQUEST_TEMPLATE);
+    toast(ok ? (what === 'prompt' ? '프롬프트를 복사했습니다' : '질문 양식을 복사했습니다') : '복사하지 못했습니다');
+  }
+
   const errors = result?.issues.filter((i) => i.level === 'error') ?? [];
   const warns = result?.issues.filter((i) => i.level === 'warn') ?? [];
 
@@ -205,6 +212,10 @@ export function ImportPage() {
                 .json 파일 선택
                 <input type="file" accept=".json,.txt,application/json,text/plain" onChange={pickFile} hidden />
               </label>
+              <button className="btn sec sm" onClick={() => copy('prompt')}>
+                <Icon name="share" size={16} />
+                프롬프트 복사
+              </button>
               {text && (
                 <button className="btn ghost sm" onClick={() => setText('')}>
                   지우기
@@ -213,8 +224,25 @@ export function ImportPage() {
             </div>
           </div>
           <div className="card">
-            <h4>2. 검사 결과</h4>
-            {!result && <p className="sub" style={{ margin: 0 }}>붙여 넣으면 날짜·시각 형식, 달력 기간, 일정 순서를 검사합니다.</p>}
+            <h4>{result ? '2. 검사 결과' : '처음 쓰는 방법'}</h4>
+            {!result && (
+              <>
+                <ol className="imp-howto">
+                  <li>
+                    claude.ai에서 프로젝트(예: "편입 모집요강 추출")를 만들고, <b>프롬프트</b>를 복사해 프로젝트 지침에 붙여 넣습니다. 한 번만 하면 됩니다.
+                  </li>
+                  <li>
+                    대학마다 프로젝트 안에서 새 대화를 열고, 모집요강 PDF를 첨부한 뒤 <b>질문 양식</b>에 학과·계열을 채워 보냅니다.
+                  </li>
+                  <li>클로드 AI의 답변을 통째로 복사해 왼쪽에 붙여 넣습니다. 날짜·시각 형식, 달력 기간, 일정 순서를 검사한 뒤 미리보기를 보여 줍니다.</li>
+                </ol>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <button className="btn sec sm" onClick={() => copy('prompt')}>프롬프트 복사</button>
+                  <button className="btn sec sm" onClick={() => copy('request')}>질문 양식 복사</button>
+                </div>
+                <p className="sub" style={{ margin: '10px 0 0' }}>클로드 AI가 만든 값은 틀릴 수 있습니다. 등록 전에 시험 날짜·시각은 모집요강 원문과 꼭 맞춰 보세요.</p>
+              </>
+            )}
             {result && errors.length === 0 && warns.length === 0 && (
               <div className="warnbox ok">문제없이 읽었습니다. 아래 미리보기를 모집요강과 한 번 더 맞춰 보세요.</div>
             )}
@@ -461,5 +489,5 @@ function timeText(e: Pick<ImportEvent, 'event_type' | 'check_in_time' | 'start_t
   const et = hhmm(e.end_time);
   if (EVENT_TYPES[e.event_type].timed) return [ci && `입실 ${ci}`, st && (et ? `${st}~${et}` : st)].filter(Boolean).join(' · ');
   if (EVENT_TYPES[e.event_type].deadline) return [st && `${st}부터`, et && `${et}까지`].filter(Boolean).join(' · ');
-  return st ?? '';
+  return st ?? (et ? `${et}까지` : '');
 }
