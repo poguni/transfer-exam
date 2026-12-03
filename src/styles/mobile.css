@@ -54,6 +54,10 @@
   .cell .wi svg { width: 14px; height: 14px; }
   .chip { height: 15px; padding: 0 3px; gap: 1px; font-size: 11px; }
   .chip .s { font-size: 8px; }
+  /* 모바일 칩은 체크 상자 없이 완료 표시만 (체크는 날짜 상세 카드에서) */
+  .chip.done .s { display: none; }
+  .chip.done::before { content: '✓'; font-size: 9px; font-weight: 800; flex: none; }
+  .done-ck { min-height: 32px; }
   .more { font-size: 10px; padding-left: 3px; }
   .legend { font-size: 11px; gap: 4px 12px; }
   .slide-l { animation: tcal-slide-l 0.16s ease-out; }

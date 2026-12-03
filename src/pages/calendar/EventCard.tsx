@@ -38,12 +38,17 @@ export function EventCard({ e, date, onEdit }: { e: EventRow; date: DateStr; onE
   }
 
   return (
-    <article className="card" style={{ ['--u' as string]: u.color }}>
+    <article className={'card' + (e.done ? ' is-done' : '')} style={{ ['--u' as string]: u.color }}>
       <div className="bar" />
       <div className="card-top">
         <span className="badge">
           {t.symbol} {u.short_name} · {eventName(e)}
         </span>
+        <span className="sp" />
+        <label className="done-ck">
+          <input type="checkbox" checked={e.done} onChange={(ev) => void f.setDone(e.id, ev.target.checked)} />
+          완료
+        </label>
         <span className="badge dd">
           {isDeadline(e) && dd.days >= 0 ? '마감 ' : ''}
           {dd.label}

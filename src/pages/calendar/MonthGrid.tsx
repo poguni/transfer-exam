@@ -1,7 +1,7 @@
 import { useFamily } from '../../app/state';
 import { DOW, EVENT_TYPES, HOLIDAYS } from '../../lib/constants';
 import { monthMatrix } from '../../lib/date';
-import { chipText } from '../../lib/labels';
+import { chipText, eventName } from '../../lib/labels';
 import { eventsOnDate, isDeadline, isTimed } from '../../lib/schedule';
 import type { DateStr, EventRow } from '../../lib/types';
 import { Icon } from '../../ui/Icon';
@@ -68,11 +68,19 @@ export function MonthGrid({ year, month, mode, filter, hidden, selected, onSelec
             (date === selected ? ' sel' : '');
           const day = Number(date.slice(8));
           return (
-            <button
+            // 칸 안에 완료 체크 상자가 있어 <button> 대신 div + role=button (버튼 안에 입력 요소를 둘 수 없음)
+            <div
               key={date}
-              type="button"
+              role="button"
+              tabIndex={0}
               className={cls}
               onClick={() => onSelect(date)}
+              onKeyDown={(ev) => {
+                if (ev.target === ev.currentTarget && (ev.key === 'Enter' || ev.key === ' ')) {
+                  ev.preventDefault();
+                  onSelect(date);
+                }
+              }}
               aria-pressed={date === selected}
               aria-label={`${month}월 ${day}일, 일정 ${all.length}개${warn === 'conflict' ? ', 시간 충돌' : warn === 'warn' ? ', 간격 주의' : ''}`}
             >
@@ -86,10 +94,10 @@ export function MonthGrid({ year, month, mode, filter, hidden, selected, onSelec
                 </span>
               )}
               {shown.slice(0, lim).map((e) => (
-                <Chip key={e.id} e={e} date={date} />
+                <Chip key={e.id} e={e} date={date} check={!mobile} />
               ))}
               {shown.length > lim && <span className="more">+{shown.length - lim}</span>}
-            </button>
+            </div>
           );
         })}
       </div>
@@ -97,15 +105,27 @@ export function MonthGrid({ year, month, mode, filter, hidden, selected, onSelec
   );
 }
 
-function Chip({ e, date }: { e: EventRow; date: DateStr }) {
+/** 달력 칩. check = 끝에 완료 체크 상자(데스크톱). 모바일은 칩이 작아 날짜 상세 카드에서 체크 */
+function Chip({ e, date, check }: { e: EventRow; date: DateStr; check: boolean }) {
   const f = useFamily();
   const u = f.univ.get(e.university_id);
   const t = EVENT_TYPES[e.event_type];
   return (
-    <span className={'chip ' + (t.timed ? 'fill' : 'line')} style={{ ['--u' as string]: u?.color }}>
+    <span className={'chip ' + (t.timed ? 'fill' : 'line') + (e.done ? ' done' : '')} style={{ ['--u' as string]: u?.color }}>
       <span className="s">{t.symbol}</span>
-      {u?.short_name}
+      <span className="n">{u?.short_name}</span>
       <span className="x">{chipText(e, date)}</span>
+      {check && (
+        <input
+          type="checkbox"
+          className="ck"
+          checked={e.done}
+          aria-label={`${u?.short_name} ${eventName(e)} 완료`}
+          title={e.done ? '완료 취소' : '완료로 표시'}
+          onClick={(ev) => ev.stopPropagation()}
+          onChange={(ev) => void f.setDone(e.id, ev.target.checked)}
+        />
+      )}
     </span>
   );
 }

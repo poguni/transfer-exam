@@ -107,12 +107,20 @@ a { color: var(--accent); }
 .chip .x { font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
 .chip.fill { background: var(--u); color: #fff; }
 .chip.line { box-shadow: inset 0 0 0 1.5px var(--u); color: var(--text); }
+/* 완료 체크: 체크 상자는 칩 끝, 완료한 칩은 흐리게 + 취소선 */
+.chip .n { flex: none; }
+.chip .x { min-width: 0; }
+.chip .ck { flex: none; width: 13px; height: 13px; margin: 0 0 0 auto; cursor: pointer; accent-color: var(--u); }
+.chip.fill .ck { accent-color: #fff; }
+.chip.done { opacity: .45; }
+.chip.done .n, .chip.done .x { text-decoration: line-through; }
 .more { font-size: 11px; font-weight: 700; color: var(--muted); padding-left: 4px; }
 @container (max-width: 118px) { .chip .x { display: none; } }
 .months.m4 .cell { padding: 3px 4px; gap: 2px; }
 .months.m4 .cell .d { font-size: 12px; width: 20px; height: 20px; line-height: 20px; }
 .months.m4 .chip { height: 16px; font-size: 11px; padding: 0 4px; }
 .months.m4 .chip .x, .months.m4 .hn { display: none; }
+.months.m4 .chip .ck { width: 11px; height: 11px; }
 .months.m4 .cell .wi { top: 4px; right: 4px; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--muted); flex: none; padding: 0 2px; }
 
@@ -140,6 +148,10 @@ a { color: var(--accent); }
 .card .sub { font-size: 13px; color: var(--muted); }
 .badge { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px; border-radius: var(--chip-r); font-size: 12px; font-weight: 700; background: var(--u); color: #fff; white-space: nowrap; }
 .badge.soft { background: var(--surface-2); color: var(--text); }
+.card-top .sp { flex: 1; }
+.done-ck { display: inline-flex; align-items: center; gap: 5px; height: 24px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.done-ck input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.card.is-done h3 { text-decoration: line-through; color: var(--muted); }
 .badge.dd { background: var(--accent-soft); color: var(--accent); font-family: var(--font-num-sm); font-variant-numeric: tabular-nums; }
 .bigtime { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 12px 0 8px; }
 .bigtime > div { background: var(--surface-2); border-radius: var(--r); padding: 7px 10px; }

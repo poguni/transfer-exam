@@ -183,6 +183,7 @@ describe('도우미', () => {
 // ---------- 다시 가져오기 ----------
 const row = (p: Partial<EventRow> & Pick<EventRow, 'id' | 'event_type' | 'start_date'>): EventRow => ({
   family_id: 'f',
+  done: false,
   university_id: 'u1',
   title: null,
   end_date: null,
@@ -253,6 +254,8 @@ describe('기존 대학과 비교', () => {
     const x = row({ id: 'b', event_type: 'exam', start_date: '2026-12-26', check_in_time: '09:30:00', start_time: '10:00:00', venue: '새천년관', memo: '직접 쓴 메모' });
     const m = mergeEvent(inc({ event_type: 'exam', start_date: '2026-12-27', start_time: '10:30' }), x);
     expect(m).toMatchObject({ start_date: '2026-12-27', check_in_time: '09:30:00', start_time: '10:30', venue: '새천년관', memo: '직접 쓴 메모' });
+    // 완료 체크는 넣지 않음(저장할 때 기존 값 유지)
+    expect(m).not.toHaveProperty('done');
   });
   it('서류: 기존에 없는 것만 추가', () => {
     const docs = parseImport(json(sample)).data!.universities[0].documents;

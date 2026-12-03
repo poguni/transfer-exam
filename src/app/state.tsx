@@ -3,7 +3,7 @@ import type { RealtimeChannel, Session } from '@supabase/supabase-js';
 import { readCache, writeCache } from '../lib/offline';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
-import { fetchFamilyData, fetchMembership, type FamilyData, type Membership } from '../lib/db';
+import { fetchFamilyData, fetchMembership, setEventDone, type FamilyData, type Membership } from '../lib/db';
 import { formatMD, todaySeoul } from '../lib/date';
 import { findOverlaps, overlapLevelsByDate, type Overlap, type OverlapLevel } from '../lib/overlap';
 import type { DateStr, EventRow, UniversityRow } from '../lib/types';
@@ -48,6 +48,8 @@ export interface FamilyState extends Membership, FamilyData {
   overlapLevel: Map<DateStr, OverlapLevel>;
   /** 저장 후 다시 불러오기 */
   refresh: () => Promise<void>;
+  /** 일정 완료 체크: 화면은 바로 바꾸고 저장 후 다시 불러옴(실패하면 원래대로) */
+  setDone: (eventId: string, done: boolean) => Promise<void>;
 }
 
 const Ctx = createContext<FamilyState | null>(null);
@@ -108,6 +110,13 @@ export function FamilyProvider({ userId, membership, children }: { userId: strin
     const off = new Set(q.data.universities.filter((u) => u.not_applying).map((u) => u.id));
     const calEvents = q.data.events.filter((e) => !off.has(e.university_id));
     const overlaps = findOverlaps(calEvents, membership.family.settings);
+    const refresh = async () => {
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ['family', familyId] }),
+        qc.invalidateQueries({ queryKey: ['membership', userId] }),
+      ]);
+      void channel.current?.send({ type: 'broadcast', event: 'changed', payload: {} });
+    };
     return {
       ...membership,
       ...q.data,
@@ -117,12 +126,14 @@ export function FamilyProvider({ userId, membership, children }: { userId: strin
       calEvents,
       overlaps,
       overlapLevel: overlapLevelsByDate(overlaps),
-      refresh: async () => {
-        await Promise.all([
-          qc.invalidateQueries({ queryKey: ['family', familyId] }),
-          qc.invalidateQueries({ queryKey: ['membership', userId] }),
-        ]);
-        void channel.current?.send({ type: 'broadcast', event: 'changed', payload: {} });
+      refresh,
+      setDone: async (eventId, done) => {
+        qc.setQueryData<FamilyData>(['family', familyId], (d) => d && { ...d, events: d.events.map((e) => (e.id === eventId ? { ...e, done } : e)) });
+        try {
+          await setEventDone(eventId, done);
+        } finally {
+          await refresh();
+        }
       },
     };
   }, [q.data, membership, userId, today, qc, familyId]);

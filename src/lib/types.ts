@@ -123,6 +123,8 @@ export interface CalEvent {
 
 export interface EventRow extends CalEvent {
   family_id: string;
+  /** 처리 완료 체크 (달력에서 흐리게 표시). 바꿔도 updated_at은 그대로(DB 트리거) */
+  done: boolean;
   map_url: string | null;
   /** DB가 채움(수정 시각). "변경된 일정만 내보내기"에 씀 */
   updated_at?: string;

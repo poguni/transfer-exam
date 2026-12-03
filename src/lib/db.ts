@@ -133,7 +133,8 @@ export async function patchUniversity(id: string, patch: Partial<UniversityInput
 }
 
 // ---------- 일정 ----------
-export type EventInput = Omit<EventRow, 'id' | 'family_id'>;
+/** 일정 입력값. done(완료 체크)은 setEventDone으로만 바꿈(일정 수정·가져오기는 기존 값 유지) */
+export type EventInput = Omit<EventRow, 'id' | 'family_id' | 'done'> & { done?: boolean };
 
 export async function saveEvent(familyId: string, id: string | null, input: EventInput): Promise<string> {
   if (id) {
@@ -144,6 +145,10 @@ export async function saveEvent(familyId: string, id: string | null, input: Even
     await supabase.from('tcal_events').insert({ ...input, family_id: familyId }).select('id').single(),
   ) as { id: string };
   return row.id;
+}
+
+export async function setEventDone(id: string, done: boolean): Promise<void> {
+  must(await supabase.from('tcal_events').update({ done }).eq('id', id));
 }
 
 export async function deleteEvent(id: string): Promise<void> {

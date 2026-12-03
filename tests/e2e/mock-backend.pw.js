@@ -35,7 +35,7 @@ function seedData() {
   let n = 0;
   const ev = (u, type, date, extra = {}) => ({
     id: 'e' + ++n, family_id: 'fam-1', university_id: u, event_type: type, title: null, start_date: date, end_date: null,
-    check_in_time: null, start_time: null, end_time: null, venue: null, map_url: null, round_no: null, memo: null, updated_at: '2026-11-17T00:00:00Z', ...extra,
+    check_in_time: null, start_time: null, end_time: null, venue: null, map_url: null, round_no: null, memo: null, done: false, updated_at: '2026-11-17T00:00:00Z', ...extra,
   });
   const ex = (u, date, ci, st, et, type = 'exam') => ev(u, type, date, { check_in_time: ci + ':00', start_time: st + ':00', end_time: et + ':00' });
   const ap = (u, s, e, t) => ev(u, 'apply', s, { end_date: e, end_time: t + ':00' });
