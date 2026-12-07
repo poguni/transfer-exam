@@ -59,6 +59,10 @@
   .chip.done::before { content: '✓'; font-size: 9px; font-weight: 800; flex: none; }
   .done-ck { min-height: 32px; }
   .more { font-size: 10px; padding-left: 3px; }
+  /* 칸 안 칩 목록: 손가락 스크롤, 스크롤바 숨김, 끝에서 페이지로 스크롤이 넘어가지 않게 */
+  .chips { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chips.more-below { mask-image: linear-gradient(to bottom, #000 calc(100% - 7px), transparent); -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 7px), transparent); }
   .legend { font-size: 11px; gap: 4px 12px; }
   .slide-l { animation: tcal-slide-l 0.16s ease-out; }
   .slide-r { animation: tcal-slide-r 0.16s ease-out; }

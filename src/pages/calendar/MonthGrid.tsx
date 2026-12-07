@@ -1,3 +1,4 @@
+import type { UIEvent } from 'react';
 import { useFamily } from '../../app/state';
 import { DOW, EVENT_TYPES, HOLIDAYS } from '../../lib/constants';
 import { monthMatrix } from '../../lib/date';
@@ -93,16 +94,33 @@ export function MonthGrid({ year, month, mode, filter, hidden, selected, onSelec
                   <Icon name="warn" size={mode === '4' ? 13 : 16} />
                 </span>
               )}
-              {shown.slice(0, lim).map((e) => (
-                <Chip key={e.id} e={e} date={date} check={!mobile} />
-              ))}
-              {shown.length > lim && <span className="more">+{shown.length - lim}</span>}
+              {mobile ? (
+                // 모바일: 칸 안에서 손가락으로 위아래 스크롤(스크롤바 없음). 더 있으면 아래쪽을 흐리게
+                <div className={'chips' + (shown.length > lim ? ' more-below' : '')} onScroll={atEnd}>
+                  {shown.map((e) => (
+                    <Chip key={e.id} e={e} date={date} check={false} />
+                  ))}
+                </div>
+              ) : (
+                <>
+                  {shown.slice(0, lim).map((e) => (
+                    <Chip key={e.id} e={e} date={date} check />
+                  ))}
+                  {shown.length > lim && <span className="more">+{shown.length - lim}</span>}
+                </>
+              )}
             </div>
           );
         })}
       </div>
     </section>
   );
+}
+
+/** 칩 목록을 끝까지 내리면 아래쪽 흐림을 없앰 */
+function atEnd(ev: UIEvent<HTMLDivElement>) {
+  const el = ev.currentTarget;
+  el.classList.toggle('more-below', el.scrollTop + el.clientHeight < el.scrollHeight - 1);
 }
 
 /** 달력 칩. check = 끝에 완료 체크 상자(데스크톱). 모바일은 칩이 작아 날짜 상세 카드에서 체크 */
