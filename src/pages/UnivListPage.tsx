@@ -7,15 +7,18 @@ import { eventName } from '../lib/labels';
 import { dday, dueDate, upcomingExams } from '../lib/schedule';
 import type { EventRow, UniversityRow } from '../lib/types';
 import { Icon } from '../ui/Icon';
+import { useMobile } from '../ui/useMobile';
 
-type SortKey = 'short_name' | 'department' | 'priority' | 'apply_agency' | 'exam_number' | 'application_fee' | 'fee_paid' | 'ticket_printed' | 'next' | 'result_status';
+type SortKey = 'name' | 'short_name' | 'department' | 'priority' | 'apply_agency' | 'exam_number' | 'application_fee' | 'fee_paid' | 'ticket_printed' | 'next' | 'result_status';
 
 /** 지원 현황 (PRD F2-4) — 화면 폭 전체를 쓰는 표 */
 export function UnivListPage() {
   const f = useFamily();
   const nav = useNavigate();
   const [q, setQ] = useState('');
-  const [sort, setSort] = useState<SortKey>('next');
+  const mobile = useMobile();
+  // 기본 정렬: 데스크톱은 다음 일정순, 모바일은 대학 이름순
+  const [sort, setSort] = useState<SortKey>(() => (mobile ? 'name' : 'next'));
   const [dir, setDir] = useState(1);
 
   const nextOf = useMemo(() => {
@@ -109,6 +112,16 @@ export function UnivListPage() {
           </div>
         ) : (
           <>
+          {/* 모바일: 정렬 버튼 (데스크톱은 표 머리글을 눌러 정렬) */}
+          <div className="m-only" style={{ marginBottom: 10 }}>
+            <div className="seg" role="group" aria-label="정렬">
+              {([['name', '대학순'], ['department', '학과순'], ['next', '다음 일정순']] as [SortKey, string][]).map(([k, l]) => (
+                <button key={k} aria-pressed={sort === k} onClick={() => { setSort(k); setDir(1); }}>
+                  {l}
+                </button>
+              ))}
+            </div>
+          </div>
           {/* 모바일: 카드 목록 (DESIGN 6장 "목록 항목") */}
           <div className="card m-only" style={{ padding: '4px 12px' }}>
             {list.map((u) => {
