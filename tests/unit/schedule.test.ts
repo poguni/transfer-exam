@@ -53,6 +53,15 @@ describe('달력 칸 일정', () => {
   it('시각순 정렬', () => {
     expect(eventsOnDate([apply, exam], '2026-12-03').map((e) => e.event_type)).toEqual(['exam', 'apply']);
   });
+  it('시험·면접은 시각과 상관없이 맨 위, 그 안에서는 시각순', () => {
+    const d = '2027-01-07';
+    const early = ev({ event_type: 'first_result', start_date: d, start_time: '09:00' });
+    const due = ev({ event_type: 'doc_deadline', start_date: d, end_time: '17:00' });
+    const examNoTime = ev({ event_type: 'exam', start_date: d });
+    const interview = ev({ event_type: 'interview', start_date: d, check_in_time: '13:00' });
+    const examMorning = ev({ event_type: 'exam', start_date: d, check_in_time: '10:00' });
+    expect(eventsOnDate([early, due, examNoTime, interview, examMorning], d)).toEqual([examMorning, interview, examNoTime, early, due]);
+  });
 });
 
 describe('다가오는 시험 (PRD F6)', () => {

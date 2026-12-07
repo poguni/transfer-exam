@@ -60,14 +60,17 @@ export function recommendedDeparture(
   return go < 0 ? null : fromMinutes(go);
 }
 
-/** 그 날짜 칸에 보일 일정: 하루 일정은 그날, 기간 일정은 시작일과 마감일에만 (DESIGN 4.2) */
-export function eventsOnDate<T extends Pick<CalEvent, 'start_date' | 'end_date' | 'check_in_time' | 'start_time' | 'end_time'>>(
+/**
+ * 그 날짜 칸에 보일 일정: 하루 일정은 그날, 기간 일정은 시작일과 마감일에만 (DESIGN 4.2)
+ * 순서: 시험·면접을 맨 위(칸이 좁아 뒤 칩이 잘리므로), 그 안과 나머지는 각각 시각순
+ */
+export function eventsOnDate<T extends Pick<CalEvent, 'event_type' | 'start_date' | 'end_date' | 'check_in_time' | 'start_time' | 'end_time'>>(
   events: readonly T[],
   date: DateStr,
 ): T[] {
   return events
     .filter((e) => e.start_date === date || e.end_date === date)
-    .sort((a, b) => sortKey(a) - sortKey(b));
+    .sort((a, b) => Number(isTimed(b)) - Number(isTimed(a)) || sortKey(a) - sortKey(b));
 }
 
 function sortKey(e: Pick<CalEvent, 'check_in_time' | 'start_time' | 'end_time'>): number {
