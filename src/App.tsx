@@ -16,6 +16,7 @@ import { SettingsPage } from './pages/SettingsPage';
 import { DocsPage } from './pages/DocsPage';
 import { ExportPage } from './pages/ExportPage';
 import { PrintPage } from './pages/PrintPage';
+import { ExcelPage } from './pages/ExcelPage';
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: true } },
@@ -61,6 +62,7 @@ const NAV: (null | { to: string; label: string; icon: IconName; end?: boolean; b
   null,
   { to: '/export', label: '캘린더 내보내기', icon: 'share' },
   { to: '/print', label: 'A4 인쇄', icon: 'print' },
+  { to: '/excel', label: '엑셀로 저장', icon: 'table' },
   { to: '/settings', label: '설정', icon: 'gear' },
 ];
 
@@ -111,6 +113,7 @@ function Shell() {
           <Route path="/docs" element={<DocsPage />} />
           <Route path="/export" element={<ExportPage />} />
           <Route path="/print" element={<PrintPage />} />
+          <Route path="/excel" element={<ExcelPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
@@ -126,7 +129,7 @@ function TabBar() {
     { to: '/', label: '달력', icon: 'cal', on: pathname === '/' },
     { to: '/univs', label: '대학', icon: 'uni', on: pathname.startsWith('/univs') },
     { to: '/docs', label: '서류', icon: 'doc', on: pathname.startsWith('/docs') },
-    { to: '/more', label: '더보기', icon: 'more', on: ['/more', '/settings', '/overlap', '/export', '/print'].some((p) => pathname.startsWith(p)) },
+    { to: '/more', label: '더보기', icon: 'more', on: ['/more', '/settings', '/overlap', '/export', '/print', '/excel'].some((p) => pathname.startsWith(p)) },
   ];
   return (
     <nav className="tabbar" aria-label="주 메뉴">

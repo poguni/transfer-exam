@@ -19,7 +19,7 @@ export function mapLink(mapUrl: string | null | undefined, venue: string | null 
 /**
  * 파일 내려받기. iOS 홈 화면 앱(PWA)에서 막히면 공유 시트로 대신합니다 (PRD F8-4).
  */
-export async function saveFile(name: string, content: string, type: string): Promise<void> {
+export async function saveFile(name: string, content: BlobPart, type: string): Promise<void> {
   const blob = new Blob([content], { type });
   const standalone = window.matchMedia?.('(display-mode: standalone)').matches;
   if (standalone && 'canShare' in navigator) {

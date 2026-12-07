@@ -15,6 +15,7 @@ export function MorePage() {
     ['/overlap', 'warn', '겹치는 일정', bad.length ? `충돌 ${nConflict} · 주의 ${bad.length - nConflict}` : '겹치는 시험 없음'],
     ['/export', 'share', '아이폰 캘린더로 내보내기(.ics)', '전체 · 대학별 · 시험·면접만'],
     ['/print', 'print', 'A4 인쇄', '세로형 한 달 한 장 · 가로형 두 달 한 장'],
+    ['/excel', 'table', '엑셀로 저장', '대학별 정리 · 날짜순 일정 (.xlsx)'],
   ];
   return (
     <>
