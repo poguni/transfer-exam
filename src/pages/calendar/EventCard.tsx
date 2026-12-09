@@ -21,6 +21,8 @@ export function EventCard({ e, date, onEdit }: { e: EventRow; date: DateStr; onE
   const target = isEnd ? e.end_date! : e.start_date;
   const dd = dday(target, f.today);
   const venue = e.venue || u.venue;
+  // 일정 장소(예: 수원캠퍼스)가 있으면 대학 정보 F의 시험 장소(고사장·호실)를 따로 한 줄 더 보여 줌
+  const room = e.venue ? (u.venue && u.venue !== e.venue ? u.venue : null) : undefined;
   const map = mapLink(e.map_url || u.map_url, venue);
   const items = f.checklist.filter((c) => c.university_id === u.id);
   const docs = f.documents.filter((d) => d.university_id === u.id);
@@ -68,7 +70,8 @@ export function EventCard({ e, date, onEdit }: { e: EventRow; date: DateStr; onE
             <div>
               <div className="k">시작~종료</div>
               <div className="v s">
-                {hhmm(e.start_time) ?? '—'}–{hhmm(e.end_time) ?? '—'}
+                {hhmm(e.start_time) ?? '—'}–<wbr />
+                {hhmm(e.end_time) ?? '—'}
               </div>
             </div>
             <div className="go">
@@ -91,6 +94,13 @@ export function EventCard({ e, date, onEdit }: { e: EventRow; date: DateStr; onE
               <span className="v">{venue || '미입력'}</span>
               {map ? <a className="mini" href={map} target="_blank" rel="noreferrer">지도</a> : <span />}
             </div>
+            {room !== undefined && (
+              <div className="row">
+                <span className="k">시험 장소</span>
+                <span className="v">{room || '미입력'}</span>
+                {room ? <span /> : <Link className="mini" to={`/univs/${u.id}/edit#sec-F`}>입력</Link>}
+              </div>
+            )}
             <div className="row">
               <span className="k">교통</span>
               <span className="v">

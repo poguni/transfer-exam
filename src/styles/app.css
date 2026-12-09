@@ -157,7 +157,7 @@ a { color: var(--accent); }
 .bigtime > div { background: var(--surface-2); border-radius: var(--r); padding: 7px 10px; }
 .bigtime .k { font-size: 11px; color: var(--muted); }
 .bigtime .v { font-family: var(--font-num); font-weight: var(--num-w); font-size: 20px; line-height: 1.25; white-space: nowrap; }
-.bigtime .v.s { font-family: var(--font-num-sm); font-variant-numeric: tabular-nums; font-weight: 700; font-size: 15px; padding-top: 3px; }
+.bigtime .v.s { font-family: var(--font-num-sm); font-variant-numeric: tabular-nums; font-weight: 700; font-size: 15px; padding-top: 3px; white-space: normal; }
 .bigtime .go .v { color: var(--accent); }
 .rows { display: flex; flex-direction: column; }
 .row { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; min-height: 44px; }
